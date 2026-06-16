@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Trip Itinerary</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+    <div class="nav-left">
+        <h2>AI Trip Planner</h2>
+    </div>
+
+    <div class="nav-right">
+        {% if user %}
+            <span class="nav-user">👤 {{ user.name }}</span>
+            <a href="/my-trips">My Trips</a>
+            <a href="/auth/logout">Logout</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="page">
+
+    <!-- TRIP SUMMARY -->
+    <div class="card">
+        <h1>Trip to {{ trip.destination }}</h1>
+
+        <span class="badge">{{ trip.days }} Days</span>
+        <span class="badge">{{ trip.budget }} Budget</span>
+    </div>
+
+    <!-- DAY-WISE ITINERARY -->
+    {% for day in itinerary.itinerary %}
+    <div class="card day-card">
+        <h3>Day {{ day.day }}</h3>
+
+        <!-- PLACE IMAGES -->
+        <div class="place-images">
+            {% for slot in [day.morning, day.afternoon, day.evening] %}
+                {% if slot and slot.image %}
+                <div class="place-block">
+                    <img src="{{ slot.image }}" class="place-img">
+                    <div class="place-name">{{ slot.place }}</div>
+                </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+
+        {% set slots = {
+            'Morning': day.morning,
+            'Afternoon': day.afternoon,
+            'Evening': day.evening
+        } %}
+
+        <!-- TIME SLOTS -->
+        {% for time, place in slots.items() %}
+        {% if place %}
+        <div class="section">
+            <h4>{{ time }} – {{ place.place }}</h4>
+
+            <p>🌦️ Weather: {{ place.weather }}</p>
+            <p>👥 Crowd: {{ place.crowd }}</p>
+            <p>💰 Estimated Cost: {{ place.estimated_cost }}</p>
+
+            <!-- Famous Food -->
+            {% if place.food %}
+            <p>🍽️ Famous Food:
+                {{ place.food | join(', ') }}
+            </p>
+            {% endif %}
+
+            <p>🧠 {{ place.description }}</p>
+        </div>
+        {% endif %}
+        {% endfor %}
+
+    </div>
+    {% endfor %}
+
+    <!-- FOOTER -->
+    <div class="footer">
+        <a href="/my-trips">⬅ Back to My Trips</a>
+    </div>
+
+</div>
+
+</body>
+</html>
